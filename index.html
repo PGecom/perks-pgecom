@@ -37,6 +37,10 @@
 </head>
 
 <body>
+  <main id="perks-status" class="container py-5">
+    <p role="status">Loading perks…</p>
+    <button type="button" class="btn btn-primary" hidden>Try again</button>
+  </main>
   <script src="js/jquery-3.4.1.min.js"></script>
   <script src="js/popper.min.js"></script>
   <script src="js/bootstrap.min.js"></script>
@@ -65,7 +69,13 @@
       accessToken: "o7uWlKR7V52YcUBvYtlE_9XTtWlHE5TcS1MXdMMDSX8",
     });
 
-    window.onload = function () {
+    const statusPanel = document.getElementById("perks-status");
+    const message = statusPanel.querySelector('[role="status"]');
+    const retry = statusPanel.querySelector("button");
+
+    function loadPerks() {
+      retry.hidden = true;
+      message.textContent = "Loading perks…";
       client
         .getEntries({
           content_type: "perks",
@@ -87,10 +97,14 @@
 
 
         })
-        .catch((error) => {
-          console.log("Entries: ", error);
+        .catch(() => {
+          message.textContent = "We couldn’t load the perks. Please try again.";
+          retry.hidden = false;
         });
-    };
+    }
+
+    retry.addEventListener("click", loadPerks);
+    window.addEventListener("load", loadPerks, { once: true });
   </script>
   <script>
     window.dataLayer = window.dataLayer || [];
